@@ -11,17 +11,17 @@ trait OphanStore extends Http {
   import OphanStore._
 
   protected def getMostViewedVideoOverall(edition: Option[String], config: Config): Either[CustomError, List[MostViewedVideoContainerThrift]] = {
-    val url = buildUrl("/api/video/mostviewed", edition, config)
-    requestMostViewed(url, edition, config) flatMap (extractMostViewedVideoOverall(_, edition))
+    val url = buildUrl(config.ophanHost, "/api/video/mostviewed", edition, config.ophanMinutes)
+    requestMostViewed(url, config.ophanKey) flatMap (extractMostViewedVideoOverall(_, edition))
   }
 
   protected def getMostViewedVideoBySection(edition: Option[String], config: Config): Either[CustomError, List[MostViewedVideoContainerThrift]] = {
-    val url = buildUrl("/api/video/mostviewed/sections", edition, config)
-    requestMostViewed(url, edition, config) flatMap (extractMostViewedVideoBySection(_, edition))
+    val url = buildUrl(config.ophanHost, "/api/video/mostviewed/sections", edition, config.ophanMinutes)
+    requestMostViewed(url, config.ophanKey) flatMap (extractMostViewedVideoBySection(_, edition))
   }
 
-  private[this] def requestMostViewed(url: String, edition: Option[String], config: Config): Either[CustomError, String] = {
-    val request = new Request.Builder().url(url).build
+  private[this] def requestMostViewed(url: String, ophanKey: String): Either[CustomError, String] = {
+    val request = buildRequest(url, ophanKey)
 
     val response = httpClient.newCall(request).execute
     if (response.isSuccessful())
@@ -29,9 +29,18 @@ trait OphanStore extends Http {
     else
       Left(CustomError(s"Failed to send request to Ophan for $url, response was ${response.code}"))
   }
+}
 
-  private[this] def buildUrl(path: String, edition: Option[String], config: Config) =
-    s"${config.ophanHost}$path?${buildCountryQuery(edition)}mins=${config.ophanMinutes}&api-key=${config.ophanKey}"
+object OphanStore {
+
+  private[contentapi] def buildRequest(url: String, ophanKey: String): Request =
+    new Request.Builder()
+      .url(url)
+      .header("Authorization", s"Bearer $ophanKey")
+      .build
+
+  private[contentapi] def buildUrl(ophanHost: String, path: String, edition: Option[String], ophanMinutes: String): String =
+    s"$ophanHost$path?${buildCountryQuery(edition)}mins=$ophanMinutes"
 
   private[this] def buildCountryQuery(edition: Option[String]) = {
     edition match {
@@ -45,9 +54,6 @@ trait OphanStore extends Http {
       case other => other
     }
   }
-}
-
-object OphanStore {
 
   def extractMostViewedVideoOverall(json: String, edition: Option[String]): Either[CustomError, List[MostViewedVideoContainerThrift]] =
     decodeOverallJson(json, edition) flatMap (containers => Right(containers map mostViewedVideoContainerToThrift))
