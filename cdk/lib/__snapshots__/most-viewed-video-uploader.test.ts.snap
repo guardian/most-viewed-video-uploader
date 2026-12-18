@@ -16,10 +16,6 @@ exports[`The MostViewedVideoUploader stack matches the snapshot 1`] = `
       "Description": "SSM parameter containing the S3 bucket name holding distribution artifacts",
       "Type": "AWS::SSM::Parameter::Value<String>",
     },
-    "nonurgentalarmarnParameter": {
-      "Default": "/account/content-api-common/alarms/non-urgent-alarm-topic",
-      "Type": "AWS::SSM::Parameter::Value<String>",
-    },
     "urgentalarmarnParameter": {
       "Default": "/account/content-api-common/alarms/urgent-alarm-topic",
       "Type": "AWS::SSM::Parameter::Value<String>",

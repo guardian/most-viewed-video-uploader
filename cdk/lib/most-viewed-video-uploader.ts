@@ -12,7 +12,6 @@ export class MostViewedVideoUploader extends GuStack {
     super(scope, id, props);
 
     const urgentAlarmTopicArn = aws_ssm.StringParameter.fromStringParameterName(this, "urgent-alarm-arn", "/account/content-api-common/alarms/urgent-alarm-topic");
-    const nonUrgentAlarmTopicArn = aws_ssm.StringParameter.fromStringParameterName(this, "non-urgent-alarm-arn", "/account/content-api-common/alarms/non-urgent-alarm-topic");
 
     new GuScheduledLambda(this, "MVV", {
       app: "most-viewed-video-uploader",
